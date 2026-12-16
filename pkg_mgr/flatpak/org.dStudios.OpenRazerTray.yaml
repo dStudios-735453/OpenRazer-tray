@@ -1,0 +1,38 @@
+app-id: org.dStudios.OpenRazerTray
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: openrazer-tray
+finish-args:
+  - --share=ipc
+  - --socket=x11
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # KDE color scheme for live theming.
+  - --filesystem=xdg-config/kdeglobals:ro
+  # OpenRazer daemon on the session bus.
+  - --talk-name=org.razer
+  # StatusNotifierItem tray registration.
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --talk-name=org.freedesktop.StatusNotifierWatcher
+modules:
+  - name: openrazer-tray
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+      env:
+        CARGO_HOME: /run/build/openrazer-tray/cargo
+    build-commands:
+      - cargo build --release --locked
+      - install -Dm755 target/release/openrazer-tray /app/bin/openrazer-tray
+      - install -Dm644 assets/openrazer-tray.desktop /app/share/applications/org.dStudios.OpenRazerTray.desktop
+      - sed -i 's/^Icon=.*/Icon=org.dStudios.OpenRazerTray/' /app/share/applications/org.dStudios.OpenRazerTray.desktop
+      - install -Dm644 assets/openrazer-tray.svg /app/share/icons/hicolor/scalable/apps/org.dStudios.OpenRazerTray.svg
+    sources:
+      - cargo-sources.json
+      - type: git
+        url: https://github.com/dstudios-735453/OpenRazerTray.git
+        tag: v0.1.0

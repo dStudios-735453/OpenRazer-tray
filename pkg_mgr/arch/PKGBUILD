@@ -1,0 +1,30 @@
+# Maintainer: dstudios-735453 <dstudios-735453@users.noreply.github.com>
+
+pkgname=openrazer-tray
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Tray control panel for devices managed by the OpenRazer daemon"
+arch=('x86_64' 'aarch64')
+url="https://github.com/dstudios-735453/OpenRazerTray"
+license=('MIT')
+depends=('dbus' 'libxkbcommon' 'wayland' 'libx11' 'libxcursor' 'libxrandr' 'libxi' 'mesa')
+makedepends=('rust' 'pkgconf')
+optdepends=('openrazer-daemon: OpenRazer daemon exposing devices over D-Bus'
+            'openrazer-driver-dkms: OpenRazer kernel driver')
+_reponame=OpenRazerTray
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP') # Run updpkgsums once the release tarball exists.
+
+build() {
+  cd "$srcdir/$_reponame-$pkgver"
+  export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=$srcdir=/usr/src"
+  cargo build --release --locked
+}
+
+package() {
+  cd "$srcdir/$_reponame-$pkgver"
+  install -Dm755 target/release/openrazer-tray "$pkgdir/usr/bin/openrazer-tray"
+  install -Dm644 assets/openrazer-tray.desktop "$pkgdir/usr/share/applications/openrazer-tray.desktop"
+  install -Dm644 assets/openrazer-tray.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/openrazer-tray.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

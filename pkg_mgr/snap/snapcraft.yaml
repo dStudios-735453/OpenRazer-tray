@@ -1,0 +1,106 @@
+name: openrazer-tray
+title: OpenRazer Tray
+base: core24
+version: '0.1.0'
+summary: Tray control panel for OpenRazer devices
+description: |
+  A native tray icon and control panel for devices managed by the OpenRazer
+  daemon on Linux. Device capabilities are discovered over D-Bus and only the
+  controls supported by the selected device are shown.
+license: MIT
+contact: https://github.com/dstudios-735453/OpenRazerTray/issues
+issues: https://github.com/dstudios-735453/OpenRazerTray/issues
+source-code: https://github.com/dstudios-735453/OpenRazerTray
+website: https://github.com/dstudios-735453/OpenRazerTray
+grade: stable
+confinement: strict
+icon: icon.svg
+
+apps:
+  openrazer-tray:
+    command: bin/openrazer-tray
+    desktop: usr/share/applications/openrazer-tray.desktop
+    # Use the gpu-2404 content interface (mesa-2404 provider snap) for
+    # OpenGL/EGL libraries instead of bundling Mesa and LLVM inside the snap.
+    extensions:
+      - gpu
+    plugs:
+      - desktop
+      - desktop-legacy
+      - wayland
+      - x11
+      - opengl
+      - unity7
+      - openrazer
+      - kdeglobals
+
+plugs:
+  openrazer:
+    interface: dbus
+    bus: session
+    name: org.razer
+  # On strict snaps, connect manually if the desktop theme is not picked up:
+  #   snap connect openrazer-tray:kdeglobals
+  kdeglobals:
+    interface: personal-files
+    read:
+      - $HOME/.config/kdeglobals
+
+parts:
+  # core24's packaged rustc is older than the app's MSRV (1.95), so fetch a
+  # pinned toolchain for the build and keep it out of the final snap.
+  rust-toolchain:
+    plugin: nil
+    build-packages:
+      - curl
+      - ca-certificates
+    override-build: |
+      export RUSTUP_HOME="$SNAPCRAFT_PART_INSTALL/rustup"
+      export CARGO_HOME="$SNAPCRAFT_PART_INSTALL/cargo"
+      curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+        | sh -s -- -y --no-modify-path --profile minimal --default-toolchain 1.95.0
+    stage:
+      - cargo
+      - rustup
+    # An empty prime list defaults to include everything, so explicitly
+    # exclude the build-only toolchain from the final snap.
+    prime:
+      - -*
+
+  openrazer-tray:
+    plugin: nil
+    source: https://github.com/dstudios-735453/OpenRazerTray.git
+    source-tag: v0.1.0
+    source-depth: 1
+    after: [rust-toolchain]
+    build-packages:
+      - build-essential
+      - pkg-config
+      - libdbus-1-dev
+      - libxkbcommon-dev
+      - libwayland-dev
+      - libx11-dev
+      - libxcursor-dev
+      - libxrandr-dev
+      - libxi-dev
+      - libgl1-mesa-dev
+    stage-packages:
+      - libdbus-1-3
+      - libxkbcommon0
+      - libxkbcommon-x11-0
+      - libwayland-client0
+      - libwayland-cursor0
+      - libwayland-egl1
+      - libx11-6
+      - libxcursor1
+      - libxrandr2
+      - libxrender1
+      - libxi6
+    override-build: |
+      export RUSTUP_HOME="$SNAPCRAFT_STAGE/rustup"
+      export CARGO_HOME="$SNAPCRAFT_PART_BUILD/cargo-home"
+      export PATH="$SNAPCRAFT_STAGE/cargo/bin:$PATH"
+      cargo build --release --locked
+      install -Dm755 target/release/openrazer-tray "$SNAPCRAFT_PART_INSTALL/bin/openrazer-tray"
+      install -Dm644 assets/openrazer-tray.desktop "$SNAPCRAFT_PART_INSTALL/usr/share/applications/openrazer-tray.desktop"
+      install -Dm644 assets/openrazer-tray.svg "$SNAPCRAFT_PART_INSTALL/usr/share/icons/hicolor/scalable/apps/openrazer-tray.svg"

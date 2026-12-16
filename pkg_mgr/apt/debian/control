@@ -1,0 +1,28 @@
+Source: openrazer-tray
+Section: utils
+Priority: optional
+Maintainer: dstudios-735453 <dstudios-735453@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               cargo,
+               rustc (>= 1.95),
+               pkgconf,
+               libdbus-1-dev,
+               libxkbcommon-dev,
+               libwayland-dev,
+               libx11-dev,
+               libxcursor-dev,
+               libxrandr-dev,
+               libxi-dev,
+               libgl1-mesa-dev
+Standards-Version: 4.7.0
+Homepage: https://github.com/dstudios-735453/OpenRazerTray
+Rules-Requires-Root: no
+
+Package: openrazer-tray
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Recommends: openrazer-daemon
+Description: Tray control panel for OpenRazer devices
+ A native tray icon and control panel for devices managed by the OpenRazer
+ daemon on Linux. Device capabilities are discovered over D-Bus and only the
+ controls supported by the selected device are shown.

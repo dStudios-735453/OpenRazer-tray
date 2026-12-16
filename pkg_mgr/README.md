@@ -1,0 +1,126 @@
+# Packaging manifests
+
+Packaging manifests for `openrazer-tray` live here, one directory per package
+manager. All of them package version `0.1.0` from the
+`https://github.com/dstudios-735453/OpenRazerTray` repository at the
+`v0.1.0` tag. When releasing a new version, bump the version and source tag in
+each manifest and update the checksums where the format uses them.
+
+The shared desktop entry (`assets/openrazer-tray.desktop`) and icon
+(`assets/openrazer-tray.svg`) are installed by every package. The app is a
+tray/control-panel program, so it recommends/optionally depends on
+`openrazer-daemon` instead of starting it.
+
+## Arch Linux — `pkg_mgr/arch/PKGBUILD`
+
+Build in `pkg_mgr/arch`:
+
+```sh
+# After the v0.1.0 release tag exists and the source archive is reachable:
+updpkgsums
+makepkg -si
+```
+
+The checksum is `SKIP` in the repository because it can only be filled in once
+the release tarball exists; run `updpkgsums` before building.
+
+## Void Linux — `pkg_mgr/void/template`
+
+Copy the template into an `xbps-src` tree and build as usual:
+
+```sh
+mkdir -p void-packages/srcpkgs/openrazer-tray
+cp pkg_mgr/void/template void-packages/srcpkgs/openrazer-tray/template
+cd void-packages
+./xbps-src pkg openrazer-tray
+```
+
+Replace `checksum=SKIP` with the real checksum (for example with `xgensum -i`)
+once the release tag exists.
+
+## Snap — `pkg_mgr/snap/snapcraft.yaml`
+
+From `pkg_mgr/snap`:
+
+```sh
+snapcraft pack
+sudo snap install --dangerous openrazer-tray_0.1.0_amd64.snap
+# Optional: let the snap read the host KDE color scheme.
+sudo snap connect openrazer-tray:kdeglobals
+```
+
+The snap builds its own pinned Rust 1.95 toolchain inside the build part so it
+does not depend on the older `rustc` in `core24`. The session-bus `org.razer`
+name is exposed through the `openrazer` D-Bus plug.
+
+Snapcraft must run on Ubuntu 24.04 (or in a matching 24.04 container) because
+the manifest targets the `core24` base. The app uses `extensions: [gpu]`, which
+wires up the `gpu-2404` plug, the `gpu-2404-wrapper` command-chain and layouts
+for `/usr/share/libdrm`, `/usr/share/drirc.d` and `/usr/share/X11/XErrorDB`.
+At runtime the connected `mesa-2404` content snap provides the GL/EGL libraries
+and the X11/Wayland client libraries; the extension's cleanup step removes
+those duplicates from the snap's own prime directory, so the packed `.snap`
+intentionally does not contain `libX11`, `libwayland-client`, `libxcb`,
+`libXau`, `libXdmcp`, `libXfixes` or `libXext`. `snap pack` linter warnings
+about those libraries being missing from the snap are expected with the GPU
+extension; the `gpu-2404` content interface must remain connected.
+
+If the manifest changes, remove `parts/`, `stage/` and `prime/` before
+rebuilding so Snapcraft does not reuse stale incremental state. The packed snap
+was validated with `snap pack --check-skeleton` and by running the extracted
+snap under `core24` with `mesa-2404` mounted as the `gpu-2404` content provider;
+`openrazer-tray --version` and `--help` ran through `gpu-2404-wrapper`
+successfully.
+
+## Flatpak — `pkg_mgr/flatpak/org.dStudios.OpenRazerTray.yaml`
+
+```sh
+flatpak-builder --user --install --force-clean build-dir \
+  pkg_mgr/flatpak/org.dStudios.OpenRazerTray.yaml
+flatpak run org.dStudios.OpenRazerTray
+```
+
+The manifest uses the Freedesktop SDK's `rust-stable` extension, grants read
+access to `~/.config/kdeglobals` for live theming, and allows talking to the
+OpenRazer daemon and the StatusNotifierItem tray watcher. `cargo-sources.json`
+is generated from `Cargo.lock` with
+[`flatpak-cargo-generator.py`](https://github.com/flatpak/flatpak-builder-tools/tree/master/cargo)
+so the Cargo build works without network access; regenerate it whenever
+`Cargo.lock` changes:
+
+```sh
+python3 flatpak-cargo-generator.py Cargo.lock -o pkg_mgr/flatpak/cargo-sources.json
+```
+
+## Fedora / DNF — `pkg_mgr/dnf/openrazer-tray.spec`
+
+Fetch the source archive (for example with `spectool -g -R
+pkg_mgr/dnf/openrazer-tray.spec`) and build:
+
+```sh
+rpmbuild -ba pkg_mgr/dnf/openrazer-tray.spec
+```
+
+The spec uses `cargo build` directly. For a distribution build without network
+access, vendor the crates in `Cargo.lock` (for example with `cargo vendor` or
+the distribution's Rust packaging macros) and point `%build` at the vendored
+source.
+
+## Debian / apt — `pkg_mgr/apt/debian/`
+
+The Debian packaging files are kept in `pkg_mgr/apt/debian/`. To build a binary
+package from the checkout, expose that directory as `debian/` at the source
+root and run `dpkg-buildpackage`:
+
+```sh
+ln -s pkg_mgr/apt/debian debian
+dpkg-buildpackage -b -us -uc
+rm debian
+```
+
+The rules file builds with `cargo build --release --locked` and installs the
+binary plus desktop entry and icon. For a source-package build against an
+upstream tarball, note that the GitHub archive's top-level directory is named
+`OpenRazerTray-<version>`; repack it as `openrazer-tray-<version>` or
+adjust the orig tarball accordingly. As with the RPM spec, archive builds need
+Cargo dependencies vendored for offline builds.

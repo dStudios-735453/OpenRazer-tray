@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=OpenRazer Tray
+Comment=Tray control panel for devices managed by the OpenRazer daemon
+Exec=openrazer-tray
+Icon=openrazer-tray
+Terminal=false
+Categories=Utility;
+Keywords=Razer;OpenRazer;battery;tray;headset;mouse;keyboard;
+StartupNotify=false
+StartupWMClass=openrazer-tray

@@ -1,0 +1,18 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_clean:
+	cargo clean
+
+override_dh_auto_build:
+	cargo build --release --locked
+
+override_dh_auto_test:
+	cargo test --locked
+
+override_dh_auto_install:
+	install -Dm0755 target/release/openrazer-tray debian/openrazer-tray/usr/bin/openrazer-tray
+	install -Dm0644 assets/openrazer-tray.desktop debian/openrazer-tray/usr/share/applications/openrazer-tray.desktop
+	install -Dm0644 assets/openrazer-tray.svg debian/openrazer-tray/usr/share/icons/hicolor/scalable/apps/openrazer-tray.svg
