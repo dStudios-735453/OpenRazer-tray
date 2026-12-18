@@ -1,3 +1,5 @@
+# Maintainer: dStudios <david@dstudios.org>
+
 pkgname=openrazer-tray
 pkgver=0.1.0
 pkgrel=1

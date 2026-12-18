@@ -1,7 +1,7 @@
 Source: openrazer-tray
 Section: utils
 Priority: optional
-Maintainer: dstudios-735453 <dstudios-735453@users.noreply.github.com>
+Maintainer: dStudios <david@dstudios.org>
 Build-Depends: debhelper-compat (= 13),
                cargo,
                rustc (>= 1.95),

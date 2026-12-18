@@ -3,7 +3,7 @@ Upstream-Name: openrazer-tray
 Source: https://github.com/dstudios-735453/OpenRazerTray
 
 Files: *
-Copyright: 2026 dstudios-735453
+Copyright: 2026 dStudios <david@dstudios.org>
 License: MIT
  Permission is hereby granted, free of charge, to any person obtaining a copy
  of this software and associated documentation files (the "Software"), to deal

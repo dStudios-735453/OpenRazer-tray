@@ -45,5 +45,5 @@ install -Dpm0644 assets/openrazer-tray.svg %{buildroot}%{_datadir}/icons/hicolor
 %{_datadir}/icons/hicolor/scalable/apps/openrazer-tray.svg
 
 %changelog
-* Wed Dec 16 2026 dstudios-735453 <dstudios-735453@users.noreply.github.com> - 0.1.0-1
+* Wed Dec 16 2026 dStudios <david@dstudios.org> - 0.1.0-1
 - Initial package
