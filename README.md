@@ -140,13 +140,13 @@ cargo run --release -- --path /org/razer/device/<SERIAL>
 cargo run --release -- --help
 ```
 
-| Option | Meaning |
-| ------ | ------- |
-| `--poll <SECONDS>` | Poll interval, 5–3600 seconds (default 30). |
+| Option              | Meaning                                           |
+| ------------------- | ------------------------------------------------- |
+| `--poll <SECONDS>`  | Poll interval, 5–3600 seconds (default 30).       |
 | `--serial <SERIAL>` | Shortcut for `--path /org/razer/device/<SERIAL>`. |
-| `--path <PATH>` | Explicit D-Bus object path of the device. |
-| `-h`, `--help` | Show usage. |
-| `-V`, `--version` | Show the version. |
+| `--path <PATH>`     | Explicit D-Bus object path of the device.         |
+| `-h`, `--help`      | Show usage.                                       |
+| `-V`, `--version`   | Show the version.                                 |
 
 Without `--path`/`--serial` a device is auto-discovered. The app asks
 `razer.devices.getDevices` on `/org/razer` for the serial list; if the daemon
@@ -173,7 +173,7 @@ use the command-line options above (for example in a desktop autostart entry).
 
 Ready-to-adapt manifests live under `pkg_mgr/` for Arch (`arch/PKGBUILD`),
 Void (`void/template`), Snap (`snap/snapcraft.yaml`), Flatpak
-(`flatpak/org.dStudios.OpenRazerTray.yaml`), Fedora/DNF
+(`flatpak/org.dStudios.OpenRazer-tray.yaml`), Fedora/DNF
 (`dnf/openrazer-tray.spec`) and Debian/apt (`apt/debian/`), all installing the
 shared desktop entry and icon from `assets/`. They reference the `v0.1.0`
 release tag of the project repository; see `pkg_mgr/README.md` for build
@@ -184,15 +184,15 @@ commands and release-time checksum/version updates.
 Destination `org.razer`, all calls on the selected device's object path. The
 app introspects each device first and only calls methods it advertises.
 
-| Interface | Methods |
-| --------- | ------- |
-| `razer.devices` (`/org/razer`) | `getDevices` (`as`), used for discovery |
-| `razer.device.misc` | `getDeviceName`, `getDeviceType`, `getSerial`, `getFirmware`, `getPollRate` / `setPollRate` (`q`), `getDeviceMode` (read-only display) |
-| `razer.device.power` | `getBattery` (`d`), `isCharging` (`b`), `getIdleTime` / `setIdleTime` (`q`) |
-| `razer.device.lighting.brightness` | `getBrightness` / `setBrightness` (`d`, 0–100) |
-| `razer.device.lighting.chroma` | `setNone`, `setSpectrum`, `setWave` (`i`), `setStatic` (`yyy`), `setBreathSingle` (`yyy`) |
-| `razer.device.dpi` | `getDPI` (`ai`), `setDPI` (`qq`), `maxDPI` (`i`) |
-| `razer.device.audio.headset` | `getEqualizerPreset` / `setEqualizerPreset` (`y`), `getEqualizerBands` / `setEqualizerBands` (`s`), `getSidetone` / `setSidetone` (`y`), `getMicNoiseCancel` / `setMicNoiseCancel` (`y`), `getPowerSaving` / `setPowerSaving` (`y`) |
+| Interface                          | Methods                                                                                                                                                                                                                             |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `razer.devices` (`/org/razer`)     | `getDevices` (`as`), used for discovery                                                                                                                                                                                             |
+| `razer.device.misc`                | `getDeviceName`, `getDeviceType`, `getSerial`, `getFirmware`, `getPollRate` / `setPollRate` (`q`), `getDeviceMode` (read-only display)                                                                                              |
+| `razer.device.power`               | `getBattery` (`d`), `isCharging` (`b`), `getIdleTime` / `setIdleTime` (`q`)                                                                                                                                                         |
+| `razer.device.lighting.brightness` | `getBrightness` / `setBrightness` (`d`, 0–100)                                                                                                                                                                                      |
+| `razer.device.lighting.chroma`     | `setNone`, `setSpectrum`, `setWave` (`i`), `setStatic` (`yyy`), `setBreathSingle` (`yyy`)                                                                                                                                           |
+| `razer.device.dpi`                 | `getDPI` (`ai`), `setDPI` (`qq`), `maxDPI` (`i`)                                                                                                                                                                                    |
+| `razer.device.audio.headset`       | `getEqualizerPreset` / `setEqualizerPreset` (`y`), `getEqualizerBands` / `setEqualizerBands` (`s`), `getSidetone` / `setSidetone` (`y`), `getMicNoiseCancel` / `setMicNoiseCancel` (`y`), `getPowerSaving` / `setPowerSaving` (`y`) |
 
 Equalizer bands are a space-separated string of exactly ten integers in
 `-6..=6`, ordered 31 Hz through 16 kHz. Writing bands overwrites the active
@@ -208,18 +208,18 @@ hides the row instead of reporting an error on every poll. The app never calls
 
 ## Code layout
 
-| File | Purpose |
-| ---- | ------- |
-| `src/main.rs` | CLI parsing, shared state/channel setup, tray and window startup, embedded window icon. |
-| `src/dbus.rs` | Blocking OpenRazer client, device discovery, snapshot reads and setters. |
-| `src/capabilities.rs` | Introspection-XML parser mapping interfaces/methods to supported controls. |
-| `src/model.rs` | Snapshot/command types, shared state, equalizer parsing and validation. |
-| `src/worker.rs` | Background poll loop, device selection and command application. |
-| `src/app.rs` | `egui` control panel, generic sections gated on capabilities. |
-| `src/tray.rs` | `ksni` StatusNotifierItem tray, capability-aware tooltip and menu. |
-| `src/icon.rs` | Procedurally drawn circular battery gauge for the tray (no font or image assets). |
-| `src/theme.rs` | KDE color-scheme parser, live reload, egui visuals and type scale. |
-| `src/notify.rs` | Bridge that repaints the window and updates the tray handle. |
+| File                  | Purpose                                                                                 |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| `src/main.rs`         | CLI parsing, shared state/channel setup, tray and window startup, embedded window icon. |
+| `src/dbus.rs`         | Blocking OpenRazer client, device discovery, snapshot reads and setters.                |
+| `src/capabilities.rs` | Introspection-XML parser mapping interfaces/methods to supported controls.              |
+| `src/model.rs`        | Snapshot/command types, shared state, equalizer parsing and validation.                 |
+| `src/worker.rs`       | Background poll loop, device selection and command application.                         |
+| `src/app.rs`          | `egui` control panel, generic sections gated on capabilities.                           |
+| `src/tray.rs`         | `ksni` StatusNotifierItem tray, capability-aware tooltip and menu.                      |
+| `src/icon.rs`         | Procedurally drawn circular battery gauge for the tray (no font or image assets).       |
+| `src/theme.rs`        | KDE color-scheme parser, live reload, egui visuals and type scale.                      |
+| `src/notify.rs`       | Bridge that repaints the window and updates the tray handle.                            |
 
 ## Development
 

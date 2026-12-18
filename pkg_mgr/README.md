@@ -2,7 +2,7 @@
 
 Packaging manifests for `openrazer-tray` live here, one directory per package
 manager. All of them package version `0.1.0` from the
-`https://github.com/dstudios-735453/OpenRazerTray` repository at the
+`https://github.com/dstudios-735453/OpenRazer-tray` repository at the
 `v0.1.0` tag. When releasing a new version, bump the version and source tag in
 each manifest and update the checksums where the format uses them.
 
@@ -80,12 +80,12 @@ snap under `core24` with `mesa-2404` mounted as the `gpu-2404` content provider;
 `openrazer-tray --version` and `--help` ran through `gpu-2404-wrapper`
 successfully.
 
-## Flatpak — `pkg_mgr/flatpak/org.dStudios.OpenRazerTray.yaml`
+## Flatpak — `pkg_mgr/flatpak/org.dStudios.OpenRazer-tray.yaml`
 
 ```sh
 flatpak-builder --user --install --force-clean build-dir \
-  pkg_mgr/flatpak/org.dStudios.OpenRazerTray.yaml
-flatpak run org.dStudios.OpenRazerTray
+  pkg_mgr/flatpak/org.dStudios.OpenRazer-tray.yaml
+flatpak run org.dStudios.OpenRazer-tray
 ```
 
 The manifest uses the Freedesktop SDK's `rust-stable` extension, grants read
@@ -129,6 +129,6 @@ rm debian
 The rules file builds with `cargo build --release --locked` and installs the
 binary plus desktop entry and icon. For a source-package build against an
 upstream tarball, note that the GitHub archive's top-level directory is named
-`OpenRazerTray-<version>`; repack it as `openrazer-tray-<version>` or
+`OpenRazer-tray-<version>`; repack it as `openrazer-tray-<version>` or
 adjust the orig tarball accordingly. As with the RPM spec, archive builds need
 Cargo dependencies vendored for offline builds.

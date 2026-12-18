@@ -10,10 +10,10 @@ suggests="openrazer-daemon"
 short_desc="Tray control panel for devices managed by the OpenRazer daemon"
 maintainer="dStudios <david@dstudios.org>"
 license="MIT"
-homepage="https://github.com/dstudios-735453/OpenRazerTray"
+homepage="https://github.com/dstudios-735453/OpenRazer-tray"
 distfiles="${homepage}/archive/refs/tags/v${version}.tar.gz"
 checksum=SKIP
-wrksrc="OpenRazerTray-${version}"
+wrksrc="OpenRazer-tray-${version}"
 
 post_install() {
 	vlicense LICENSE

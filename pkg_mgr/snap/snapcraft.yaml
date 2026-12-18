@@ -1,17 +1,16 @@
 name: openrazer-tray
 title: OpenRazer Tray
 base: core24
-version: '0.1.0'
+version: "0.1.0"
 summary: Tray control panel for OpenRazer devices
 description: |
   A native tray icon and control panel for devices managed by the OpenRazer
   daemon on Linux. Device capabilities are discovered over D-Bus and only the
   controls supported by the selected device are shown.
 license: MIT
-contact: https://github.com/dstudios-735453/OpenRazerTray/issues
-issues: https://github.com/dstudios-735453/OpenRazerTray/issues
-source-code: https://github.com/dstudios-735453/OpenRazerTray
-website: https://github.com/dstudios-735453/OpenRazerTray
+contact: https://github.com/dstudios-735453/OpenRazer-tray/issues
+issues: https://github.com/dstudios-735453/OpenRazer-tray/issues
+source-code: https://github.com/dstudios-735453/OpenRazer-tray
 grade: stable
 confinement: strict
 icon: icon.svg
@@ -69,7 +68,7 @@ parts:
 
   openrazer-tray:
     plugin: nil
-    source: https://github.com/dstudios-735453/OpenRazerTray.git
+    source: https://github.com/dstudios-735453/OpenRazer-tray.git
     source-tag: v0.1.0
     source-depth: 1
     after: [rust-toolchain]
