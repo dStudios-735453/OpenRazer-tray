@@ -1,5 +1,5 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: OpenRazer-tray
+Upstream-Name: openrazer-tray
 Source: https://github.com/dstudios-735453/OpenRazer-tray
 
 Files: \*

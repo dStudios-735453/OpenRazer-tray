@@ -69,14 +69,13 @@ OpenRazer itself:
 
 ```sh
 # openrazer-daemon and the DKMS driver are in the AUR on Arch
-paru -S openrazer-daemon openrazer-driver-dkms
+yay -S openrazer-daemon openrazer-driver-dkms
 ```
 
 Build/runtime libraries for this app:
 
 ```sh
-sudo pacman -S --needed rust pkgconf dbus libxkbcommon wayland libx11 \
-    libxcursor libxrandr libxi mesa
+sudo pacman -S --needed rust pkgconf dbus libxkbcommon wayland libx11 libxcursor libxrandr libxi mesa
 ```
 
 On Debian/Ubuntu the equivalents are `libdbus-1-dev pkg-config
@@ -123,6 +122,14 @@ Wayland compositor (KDE Plasma, GNOME, wlroots).
 
 Set `OPENRAZER_TRAY_NATIVE_WAYLAND=1` to keep native Wayland. The app then
 still works, but the window can only be minimized, not restored from the tray.
+
+## Installing
+
+### Arch Linux
+
+```sh
+yay -S openrazer-tray
+```
 
 ## Build and run
 
@@ -173,8 +180,8 @@ use the command-line options above (for example in a desktop autostart entry).
 
 Ready-to-adapt manifests live under `pkg_mgr/` for Arch (`arch/PKGBUILD`),
 Void (`void/template`), Snap (`snap/snapcraft.yaml`), Flatpak
-(`flatpak/org.dStudios.OpenRazer-tray.yaml`), Fedora/DNF
-(`dnf/OpenRazer-tray.spec`) and Debian/apt (`apt/debian/`), all installing the
+(`flatpak/org.dStudios.openrazer-tray.yaml`), Fedora/DNF
+(`dnf/openrazer-tray.spec`) and Debian/apt (`apt/debian/`), all installing the
 shared desktop entry and icon from `assets/`. They reference the `v0.1.0`
 release tag of the project repository; see `pkg_mgr/README.md` for build
 commands and release-time checksum/version updates.

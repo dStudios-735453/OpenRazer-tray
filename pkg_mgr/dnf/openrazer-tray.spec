@@ -1,4 +1,4 @@
-%global repo OpenRazer-tray
+%global repo openrazer-tray
 
 Name: OpenRazer-tray
 Version: 0.1.0

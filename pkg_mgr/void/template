@@ -1,5 +1,5 @@
-# Template file for 'OpenRazer-tray'
-pkgname=OpenRazer-tray
+# Template file for 'openrazer-tray'
+pkgname=openrazer-tray
 version=0.1.0
 revision=1
 build_style=cargo
@@ -13,7 +13,7 @@ license="MIT"
 homepage="https://github.com/dstudios-735453/OpenRazer-tray"
 distfiles="${homepage}/archive/refs/tags/v${version}.tar.gz"
 checksum=SKIP
-wrksrc="OpenRazer-tray-${version}"
+wrksrc="openrazer-tray-${version}"
 
 post_install() {
 	vlicense LICENSE
