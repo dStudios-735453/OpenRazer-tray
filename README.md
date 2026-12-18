@@ -210,7 +210,7 @@ hides the row instead of reporting an error on every poll. The app never calls
 
 | File | Purpose |
 | ---- | ------- |
-| `src/main.rs` | CLI parsing, shared state/channel setup, tray and window startup. |
+| `src/main.rs` | CLI parsing, shared state/channel setup, tray and window startup, embedded window icon. |
 | `src/dbus.rs` | Blocking OpenRazer client, device discovery, snapshot reads and setters. |
 | `src/capabilities.rs` | Introspection-XML parser mapping interfaces/methods to supported controls. |
 | `src/model.rs` | Snapshot/command types, shared state, equalizer parsing and validation. |

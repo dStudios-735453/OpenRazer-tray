@@ -11,6 +11,14 @@ The shared desktop entry (`assets/openrazer-tray.desktop`) and icon
 tray/control-panel program, so it recommends/optionally depends on
 `openrazer-daemon` instead of starting it.
 
+The Snap icon (`pkg_mgr/snap/icon.svg`) is the same artwork and is also the
+source of the embedded window icon (`assets/openrazer-tray.png`). If the icon
+changes, update both SVGs and regenerate the PNG with:
+
+```sh
+rsvg-convert -w 512 -h 512 pkg_mgr/snap/icon.svg -o assets/openrazer-tray.png
+```
+
 ## Arch Linux — `pkg_mgr/arch/PKGBUILD`
 
 Build in `pkg_mgr/arch`:

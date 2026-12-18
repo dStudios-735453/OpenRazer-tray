@@ -42,6 +42,10 @@ const DEFAULT_POLL_SECONDS: u64 = 30;
 const MIN_POLL_SECONDS: u64 = 5;
 const MAX_POLL_SECONDS: u64 = 60 * 60;
 
+/// Window/taskbar icon, rasterized from `pkg_mgr/snap/icon.svg` (the same
+/// artwork as `assets/openrazer-tray.svg`).
+const APP_ICON_PNG: &[u8] = include_bytes!("../assets/openrazer-tray.png");
+
 struct Config {
     /// Explicit D-Bus object path of the device.
     path: Option<String>,
@@ -278,10 +282,14 @@ fn run() -> Result<(), String> {
         })
         .map_err(|err| format!("cannot start the tray thread: {err}"))?;
 
+    let icon = eframe::icon_data::from_png_bytes(APP_ICON_PNG)
+        .map_err(|err| format!("cannot decode the embedded app icon: {err}"))?;
+
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_app_id("openrazer-tray")
             .with_title("OpenRazer Tray")
+            .with_icon(icon)
             .with_inner_size([520.0, 880.0])
             .with_min_inner_size([440.0, 560.0]),
         // eframe 0.38 defaults to wgpu; the glow backend keeps the binary small.
@@ -359,5 +367,22 @@ mod tests {
     fn help_and_version_stop_without_a_config() {
         assert!(parse(&["--help"]).unwrap().is_none());
         assert!(parse(&["-V"]).unwrap().is_none());
+    }
+
+    #[test]
+    fn embedded_window_icon_decodes() {
+        let icon = eframe::icon_data::from_png_bytes(APP_ICON_PNG).unwrap();
+        assert_eq!(icon.width, 512);
+        assert_eq!(icon.height, 512);
+        assert_eq!(icon.rgba.len(), 512 * 512 * 4);
+    }
+
+    #[test]
+    fn snap_icon_matches_the_shared_icon() {
+        assert_eq!(
+            include_bytes!("../assets/openrazer-tray.svg"),
+            include_bytes!("../pkg_mgr/snap/icon.svg"),
+            "pkg_mgr/snap/icon.svg and assets/openrazer-tray.svg must stay identical"
+        );
     }
 }
