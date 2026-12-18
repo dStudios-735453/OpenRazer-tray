@@ -57,7 +57,7 @@ sudo snap install --dangerous openrazer-tray_0.1.0_amd64.snap
 sudo snap connect openrazer-tray:kdeglobals
 ```
 
-The snap builds its own pinned Rust 1.95 toolchain inside the build part so it
+The snap builds its own pinned Rust 1.100 toolchain inside the build part so it
 does not depend on the older `rustc` in `core24`. The session-bus `org.razer`
 name is exposed through the `openrazer` D-Bus plug.
 

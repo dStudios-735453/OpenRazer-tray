@@ -4,7 +4,7 @@ Priority: optional
 Maintainer: dStudios <david@dstudios.org>
 Build-Depends: debhelper-compat (= 13),
                cargo,
-               rustc (>= 1.95),
+               rustc (>= 1.100),
                pkgconf,
                libdbus-1-dev,
                libxkbcommon-dev,

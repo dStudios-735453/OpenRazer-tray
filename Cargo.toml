@@ -2,7 +2,7 @@
 name = "openrazer-tray"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.95"
+rust-version = "1.100"
 description = "Tray control panel for devices managed by the OpenRazer daemon on Linux"
 license = "MIT"
 

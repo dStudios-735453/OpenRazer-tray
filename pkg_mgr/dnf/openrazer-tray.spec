@@ -9,7 +9,7 @@ URL: https://github.com/dstudios-735453/OpenRazer-tray
 Source0: %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 
 BuildRequires: cargo
-BuildRequires: rust >= 1.95
+BuildRequires: rust >= 1.100
 BuildRequires: pkgconf-pkg-config
 BuildRequires: dbus-devel
 BuildRequires: libxkbcommon-devel
