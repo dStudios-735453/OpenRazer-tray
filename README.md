@@ -227,6 +227,9 @@ hides the row instead of reporting an error on every poll. The app never calls
 | `src/icon.rs`         | Procedurally drawn circular battery gauge for the tray (no font or image assets).       |
 | `src/theme.rs`        | KDE color-scheme parser, live reload, egui visuals and type scale.                      |
 | `src/notify.rs`       | Bridge that repaints the window and updates the tray handle.                            |
+| `scripts/check.sh`    | Canonical format, lint, test and release-build check suite.                              |
+| `.githooks/`          | Git hooks, including the pre-commit hook that runs `scripts/check.sh`.                   |
+| `.github/workflows/`  | CI: `ci.yml` runs the checks on every push and pull request.                             |
 
 ## Development
 
@@ -235,6 +238,21 @@ cargo fmt
 cargo test
 cargo clippy --all-targets -- -D warnings
 cargo build --release
+```
+
+The canonical check suite is `scripts/check.sh`:
+
+```sh
+./scripts/check.sh
+```
+
+It runs `cargo fmt --all -- --check`, clippy with `-D warnings`, the tests and
+the locked release build. The same script runs in CI on every push and pull
+request. To run it automatically before each commit, point Git at the bundled
+hooks:
+
+```sh
+git config core.hooksPath .githooks
 ```
 
 The unit tests cover equalizer parsing/validation, capability parsing, D-Bus
