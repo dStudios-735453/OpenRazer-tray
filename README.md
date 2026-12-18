@@ -1,4 +1,4 @@
-# openrazer-tray
+# OpenRazer-tray
 
 A small native tray app and control panel for devices managed by the
 [OpenRazer](https://openrazer.github.io/) daemon on Linux. It talks to the
@@ -174,7 +174,7 @@ use the command-line options above (for example in a desktop autostart entry).
 Ready-to-adapt manifests live under `pkg_mgr/` for Arch (`arch/PKGBUILD`),
 Void (`void/template`), Snap (`snap/snapcraft.yaml`), Flatpak
 (`flatpak/org.dStudios.OpenRazer-tray.yaml`), Fedora/DNF
-(`dnf/openrazer-tray.spec`) and Debian/apt (`apt/debian/`), all installing the
+(`dnf/OpenRazer-tray.spec`) and Debian/apt (`apt/debian/`), all installing the
 shared desktop entry and icon from `assets/`. They reference the `v0.1.0`
 release tag of the project repository; see `pkg_mgr/README.md` for build
 commands and release-time checksum/version updates.

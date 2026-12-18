@@ -1,6 +1,6 @@
 app-id: org.dStudios.OpenRazerTray
 runtime: org.freedesktop.Platform
-runtime-version: '25.08'
+runtime-version: "25.08"
 sdk: org.freedesktop.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
@@ -19,7 +19,7 @@ finish-args:
   - --talk-name=org.kde.StatusNotifierWatcher
   - --talk-name=org.freedesktop.StatusNotifierWatcher
 modules:
-  - name: openrazer-tray
+  - name: OpenRazer-tray
     buildsystem: simple
     build-options:
       append-path: /usr/lib/sdk/rust-stable/bin

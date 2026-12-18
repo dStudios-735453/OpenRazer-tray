@@ -1,4 +1,4 @@
-Source: openrazer-tray
+Source: OpenRazer-tray
 Section: utils
 Priority: optional
 Maintainer: dStudios <david@dstudios.org>
@@ -18,7 +18,7 @@ Standards-Version: 4.7.0
 Homepage: https://github.com/dstudios-735453/OpenRazer-tray
 Rules-Requires-Root: no
 
-Package: openrazer-tray
+Package: OpenRazer-tray
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
 Recommends: openrazer-daemon
