@@ -27,10 +27,10 @@ use std::process::ExitCode;
 use std::sync::atomic::AtomicBool;
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
-use std::thread;
 use std::time::Duration;
 
 use eframe::egui;
+use ksni::blocking::TrayMethods as _;
 
 use crate::app::ControlApp;
 use crate::dbus::DEVICE_ROOT;
@@ -259,28 +259,25 @@ fn run() -> Result<(), String> {
         open_requested.clone(),
         notifier.waker(),
     );
-    let tray_service = ksni::TrayService::new(tray);
-    let tray_handle = tray_service.handle();
-    notifier.attach_tray(tray_handle.clone());
-
-    // `TrayService::spawn` panics when the bus is unavailable, so own the
-    // thread and report the error instead. Inside Flatpak the app cannot own
-    // the generated `org.kde.StatusNotifierItem-<pid>-<n>` bus name, so
-    // register with the connection's unique name instead.
-    let flatpak = in_flatpak();
-    let _tray_thread = thread::Builder::new()
-        .name("openrazer-tray".to_string())
-        .spawn(move || {
-            let result = if flatpak {
-                tray_service.run_without_dbus_name()
-            } else {
-                tray_service.run()
-            };
-            if let Err(err) = result {
-                eprintln!("openrazer-tray: tray service stopped: {err}");
-            }
-        })
-        .map_err(|err| format!("cannot start the tray thread: {err}"))?;
+    // Start the tray service in the background. Inside Flatpak the app cannot
+    // own the generated `org.kde.StatusNotifierItem-<pid>-<n>` bus name, so
+    // register with the connection's unique name instead. A missing tray host
+    // only disables the tray icon; the control panel still works.
+    let tray_result = if in_flatpak() {
+        tray.disable_dbus_name(true).spawn()
+    } else {
+        tray.spawn()
+    };
+    let tray_handle = match tray_result {
+        Ok(handle) => {
+            notifier.attach_tray(handle.clone());
+            Some(handle)
+        }
+        Err(err) => {
+            eprintln!("openrazer-tray: tray service unavailable: {err}");
+            None
+        }
+    };
 
     let icon = eframe::icon_data::from_png_bytes(APP_ICON_PNG)
         .map_err(|err| format!("cannot decode the embedded app icon: {err}"))?;
@@ -311,7 +308,9 @@ fn run() -> Result<(), String> {
         }),
     );
 
-    tray_handle.shutdown();
+    if let Some(handle) = tray_handle {
+        handle.shutdown().wait();
+    }
 
     result.map_err(|err| format!("the control panel stopped: {err}"))
 }

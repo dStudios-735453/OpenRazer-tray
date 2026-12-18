@@ -3,7 +3,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use ksni::Handle;
+use ksni::blocking::Handle;
 
 use eframe::egui;
 
