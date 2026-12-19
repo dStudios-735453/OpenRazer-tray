@@ -2,14 +2,14 @@ app-id: org.dStudios.OpenRazerTray
 runtime: org.freedesktop.Platform
 runtime-version: "25.08"
 sdk: org.freedesktop.Sdk
-sdk-extensions:
-  - org.freedesktop.Sdk.Extension.rust-stable
 command: openrazer-tray
 finish-args:
   - --share=ipc
+  # The app selects XWayland itself on Wayland sessions so hiding to the tray
+  # works. Requesting fallback-x11 alongside x11 makes Flatpak drop X11 access
+  # on Wayland sessions, so grant x11 unconditionally instead.
   - --socket=x11
   - --socket=wayland
-  - --socket=fallback-x11
   - --device=dri
   # KDE color scheme for live theming.
   - --filesystem=xdg-config/kdeglobals:ro
@@ -20,11 +20,35 @@ finish-args:
   # StatusNotifierItem tray registration.
   - --talk-name=org.kde.StatusNotifierWatcher
   - --talk-name=org.freedesktop.StatusNotifierWatcher
+cleanup:
+  - /rust
 modules:
+  # The Freedesktop SDK rust-stable extension is older than the app's MSRV
+  # (Rust 1.100), so the build uses the pinned official toolchain tarball. It
+  # is installed only for the build modules and removed by cleanup.
+  - name: rust-toolchain
+    buildsystem: simple
+    build-options:
+      strip: false
+      no-debuginfo: true
+    sources:
+      - type: file
+        url: https://static.rust-lang.org/dist/rust-1.100.0-x86_64-unknown-linux-gnu.tar.xz
+        sha256: 98ee6bec240e1cfe944f17e7092412dc5ef6e008484bb668c6936d35a7d15acd
+        only-arches:
+          - x86_64
+      - type: file
+        url: https://static.rust-lang.org/dist/rust-1.100.0-aarch64-unknown-linux-gnu.tar.xz
+        sha256: a21f6a21818df07c1e2e7addb570af5444b3fa9dd61e3a207f4fb1c5a5e665c9
+        only-arches:
+          - aarch64
+    build-commands:
+      - tar -xJf rust-1.100.0-$(uname -m)-unknown-linux-gnu.tar.xz
+      - ./rust-1.100.0-$(uname -m)-unknown-linux-gnu/install.sh --prefix=/app/rust --disable-ldconfig --components=rustc,cargo,rust-std-$(uname -m)-unknown-linux-gnu
   - name: openrazer-tray
     buildsystem: simple
     build-options:
-      append-path: /usr/lib/sdk/rust-stable/bin
+      append-path: /app/rust/bin
       env:
         CARGO_HOME: /run/build/openrazer-tray/cargo
     build-commands:

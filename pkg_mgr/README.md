@@ -96,13 +96,21 @@ successfully.
 ```sh
 flatpak-builder --user --install --force-clean build-dir \
   pkg_mgr/flatpak/org.dStudios.openrazer-tray.yaml
-flatpak run org.dStudios.openrazer-tray
+flatpak run org.dStudios.OpenRazerTray
 ```
 
-The manifest uses the Freedesktop SDK's `rust-stable` extension, grants read
-access to `~/.config/kdeglobals` for live theming and write access to
-`~/.config/autostart` for the in-app autostart setting, and allows talking to
-the OpenRazer daemon and the StatusNotifierItem tray watcher. `cargo-sources.json`
+The manifest grants the `x11` socket unconditionally (rather than
+`fallback-x11`) because the app intentionally runs through XWayland on Wayland
+sessions so it can hide to the tray; requesting both lets Flatpak drop X11
+access on Wayland sessions. The manifest builds with a pinned official Rust
+1.100.0 toolchain module because the Freedesktop SDK's `rust-stable` extension
+is older than the app's MSRV; the toolchain is cleaned out of the final app.
+The toolchain sources include checksums for `x86_64` and `aarch64`; update
+their URLs and checksums when raising `rust-version` in `Cargo.toml`. The
+manifest grants read access to `~/.config/kdeglobals` for live theming and
+write access to `~/.config/autostart` for the in-app autostart setting, and
+allows talking to the OpenRazer daemon and the StatusNotifierItem tray watcher.
+`cargo-sources.json`
 is generated from `Cargo.lock` with
 [`flatpak-cargo-generator.py`](https://github.com/flatpak/flatpak-builder-tools/tree/master/cargo)
 so the Cargo build works without network access; regenerate it whenever
