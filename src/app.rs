@@ -12,6 +12,7 @@ use std::time::Duration;
 use eframe::egui;
 use egui::{Align, Grid, Layout, RichText, Slider};
 
+use crate::autostart;
 use crate::model::{
     lock, Command, DeviceEntry, DeviceSnapshot, EqBands, LightingEffect, Shared, EQ_BAND_COUNT,
     EQ_FREQUENCIES, EQ_MAX, EQ_MIN, EQ_PRESETS, POLL_RATES, SIDETONE_MAX,
@@ -33,6 +34,8 @@ pub struct ControlApp {
     last_revision: Option<u64>,
     theme: Theme,
     notifier: Notifier,
+    autostart_enabled: bool,
+    autostart_error: Option<String>,
     /// Device path shown by the picker, updated as soon as the user picks one.
     selected_device: Option<String>,
 
@@ -72,6 +75,8 @@ impl ControlApp {
             last_revision: None,
             theme,
             notifier,
+            autostart_enabled: autostart::is_enabled(),
+            autostart_error: None,
             selected_device: None,
             idle_minutes: DEFAULT_IDLE_MINUTES,
             idle_input: DEFAULT_IDLE_MINUTES.to_string(),
@@ -625,6 +630,54 @@ impl ControlApp {
         }
     }
 
+    fn settings_section(&mut self, ui: &mut egui::Ui) {
+        ui.add_space(4.0);
+        egui::CollapsingHeader::new("Settings")
+            .default_open(true)
+            .show(ui, |ui| {
+                let mut desired = self.autostart_enabled;
+                let changed = ui
+                    .checkbox(
+                        &mut desired,
+                        "Start automatically at login (hidden in tray)",
+                    )
+                    .on_hover_text(
+                        "Creates an XDG autostart entry that launches the tray icon without \
+                         opening this window",
+                    )
+                    .changed();
+                if changed {
+                    match autostart::set_enabled(desired) {
+                        Ok(()) => {
+                            self.autostart_enabled = desired;
+                            self.autostart_error = None;
+                        }
+                        Err(err) => {
+                            self.autostart_enabled = autostart::is_enabled();
+                            self.autostart_error = Some(err);
+                        }
+                    }
+                }
+                if let Some(path) = autostart::autostart_path() {
+                    ui.label(
+                        RichText::new(format!("Autostart entry: {}", path.display()))
+                            .small()
+                            .weak(),
+                    );
+                }
+                if let Some(err) = &self.autostart_error {
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(err)
+                                .small()
+                                .color(self.theme.palette().negative),
+                        )
+                        .wrap(),
+                    );
+                }
+            });
+    }
+
     fn info_section(&self, ui: &mut egui::Ui, snapshot: &DeviceSnapshot) {
         let mut rows: Vec<(&str, String)> = Vec::new();
         if let Some(name) = &snapshot.device_name {
@@ -797,6 +850,7 @@ impl eframe::App for ControlApp {
                         self.lighting_section(ui, &snapshot);
                         ui.add_space(8.0);
                     }
+                    self.settings_section(ui);
                     self.info_section(ui, &snapshot);
                     self.error_section(ui, &snapshot);
                 });

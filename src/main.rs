@@ -14,6 +14,7 @@
 //! controls are never shown.
 
 mod app;
+mod autostart;
 mod capabilities;
 mod dbus;
 mod icon;
@@ -50,6 +51,9 @@ struct Config {
     /// Explicit D-Bus object path of the device.
     path: Option<String>,
     poll: Duration,
+    /// Start with the control panel hidden; used by the autostart entry so
+    /// login only creates the tray icon.
+    hidden: bool,
 }
 
 impl Config {
@@ -73,6 +77,7 @@ impl Config {
         let mut path: Option<String> = None;
         let mut serial: Option<String> = None;
         let mut poll = DEFAULT_POLL_SECONDS;
+        let mut hidden = false;
         let mut index = 0;
 
         while index < flattened.len() {
@@ -97,6 +102,7 @@ impl Config {
                     println!("openrazer-tray {}", env!("CARGO_PKG_VERSION"));
                     return Ok(None);
                 }
+                "--hidden" => hidden = true,
                 "--path" => path = Some(normalize_path(&value()?)?),
                 "--serial" => serial = Some(normalize_serial(&value()?)?),
                 "--poll" => {
@@ -131,6 +137,7 @@ impl Config {
         Ok(Some(Self {
             path,
             poll: Duration::from_secs(poll),
+            hidden,
         }))
     }
 }
@@ -174,6 +181,7 @@ OPTIONS:
     --path <PATH>      D-Bus object path of the device
     --serial <SERIAL>  Shortcut for --path {root}/<SERIAL>
     --poll <SECONDS>   Poll interval, {min}-{max} seconds (default {default})
+    --hidden           Start with the control panel hidden in the tray
     -h, --help         Print this help
     -V, --version      Print the version
 
@@ -288,7 +296,8 @@ fn run() -> Result<(), String> {
             .with_title("OpenRazer Tray")
             .with_icon(icon)
             .with_inner_size([520.0, 880.0])
-            .with_min_inner_size([440.0, 560.0]),
+            .with_min_inner_size([440.0, 560.0])
+            .with_visible(!config.hidden),
         // eframe 0.38 defaults to wgpu; the glow backend keeps the binary small.
         renderer: eframe::Renderer::Glow,
         ..Default::default()
@@ -328,6 +337,7 @@ mod tests {
         let config = parse(&[]).unwrap().unwrap();
         assert_eq!(config.path, None);
         assert_eq!(config.poll, Duration::from_secs(30));
+        assert!(!config.hidden);
     }
 
     #[test]
@@ -342,6 +352,13 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(config.path.as_deref(), Some("/org/razer/device/X"));
+        assert_eq!(config.poll, Duration::from_secs(120));
+    }
+
+    #[test]
+    fn accepts_hidden_startup() {
+        let config = parse(&["--hidden", "--poll=120"]).unwrap().unwrap();
+        assert!(config.hidden);
         assert_eq!(config.poll, Duration::from_secs(120));
     }
 

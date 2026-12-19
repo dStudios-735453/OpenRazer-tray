@@ -44,6 +44,12 @@ saving, brightness, lighting off, and quitting).
   shown in the window.
 - Follows the desktop color scheme instead of shipping a palette of its own,
   with a larger type scale for 4K panels.
+- Settings checkbox to start automatically at login, hidden in the tray. It
+  writes or removes the XDG autostart entry
+  `$XDG_CONFIG_HOME/autostart/openrazer-tray.desktop` (normally under
+  `~/.config/autostart`). On Snap installs connect the plug first with
+  `sudo snap connect openrazer-tray:autostart`; the Flatpak manifest already
+  grants access to `xdg-config/autostart`.
 
 ## Appearance
 
@@ -152,6 +158,7 @@ cargo run --release -- --help
 | `--poll <SECONDS>`  | Poll interval, 5–3600 seconds (default 30).       |
 | `--serial <SERIAL>` | Shortcut for `--path /org/razer/device/<SERIAL>`. |
 | `--path <PATH>`     | Explicit D-Bus object path of the device.         |
+| `--hidden`          | Start with the control panel hidden in the tray.  |
 | `-h`, `--help`      | Show usage.                                       |
 | `-V`, `--version`   | Show the version.                                 |
 
@@ -174,7 +181,8 @@ The Device picker and tray Device submenu list every device the daemon
 reports; choosing one pins it until the app exits.
 
 The release binary is `target/release/openrazer-tray`. There is no config file;
-use the command-line options above (for example in a desktop autostart entry).
+use the command-line options above or the **Settings** checkbox to create a
+desktop autostart entry.
 
 ## Packaging
 

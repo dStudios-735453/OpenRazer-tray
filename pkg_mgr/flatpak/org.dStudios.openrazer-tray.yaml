@@ -13,6 +13,8 @@ finish-args:
   - --device=dri
   # KDE color scheme for live theming.
   - --filesystem=xdg-config/kdeglobals:ro
+  # Let the Settings checkbox create/remove ~/.config/autostart/openrazer-tray.desktop.
+  - --filesystem=xdg-config/autostart:create
   # OpenRazer daemon on the session bus.
   - --talk-name=org.razer
   # StatusNotifierItem tray registration.

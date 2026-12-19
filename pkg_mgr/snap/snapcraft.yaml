@@ -32,6 +32,7 @@ apps:
       - unity7
       - openrazer
       - kdeglobals
+      - autostart
 
 plugs:
   openrazer:
@@ -44,6 +45,15 @@ plugs:
     interface: personal-files
     read:
       - $HOME/.config/kdeglobals
+  # On strict snaps, connect manually before enabling the "Start automatically
+  # at login" setting:
+  #   snap connect openrazer-tray:autostart
+  autostart:
+    interface: personal-files
+    read:
+      - $HOME/.config/autostart
+    write:
+      - $HOME/.config/autostart
 
 parts:
   # core24's packaged rustc is older than the app's MSRV (1.100), so fetch a

@@ -58,6 +58,8 @@ snapcraft pack
 sudo snap install --dangerous openrazer-tray_0.1.0_amd64.snap
 # Optional: let the snap read the host KDE color scheme.
 sudo snap connect openrazer-tray:kdeglobals
+# Optional: let the in-app Settings checkbox manage host autostart.
+sudo snap connect openrazer-tray:autostart
 ```
 
 The snap builds its own pinned Rust 1.100 toolchain inside the build part so it
@@ -65,7 +67,10 @@ does not depend on the older `rustc` in `core24`. The session-bus `org.razer`
 name is exposed through the `openrazer` D-Bus plug. Because strict snaps set
 `HOME` to the snap's private data directory, the app reads the host KDE scheme
 from `$SNAP_REAL_HOME/.config/kdeglobals`, which the `kdeglobals` personal-files
-plug exposes after connecting it.
+plug exposes after connecting it. The **Start automatically at login** setting
+writes `$SNAP_REAL_HOME/.config/autostart/openrazer-tray.desktop` with an
+`snap run openrazer-tray --hidden` command, which likewise needs the connected
+`autostart` personal-files plug.
 
 Snapcraft must run on Ubuntu 24.04 (or in a matching 24.04 container) because
 the manifest targets the `core24` base. The app uses `extensions: [gpu]`, which
@@ -95,8 +100,9 @@ flatpak run org.dStudios.openrazer-tray
 ```
 
 The manifest uses the Freedesktop SDK's `rust-stable` extension, grants read
-access to `~/.config/kdeglobals` for live theming, and allows talking to the
-OpenRazer daemon and the StatusNotifierItem tray watcher. `cargo-sources.json`
+access to `~/.config/kdeglobals` for live theming and write access to
+`~/.config/autostart` for the in-app autostart setting, and allows talking to
+the OpenRazer daemon and the StatusNotifierItem tray watcher. `cargo-sources.json`
 is generated from `Cargo.lock` with
 [`flatpak-cargo-generator.py`](https://github.com/flatpak/flatpak-builder-tools/tree/master/cargo)
 so the Cargo build works without network access; regenerate it whenever
