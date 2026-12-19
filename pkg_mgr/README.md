@@ -62,7 +62,10 @@ sudo snap connect openrazer-tray:kdeglobals
 
 The snap builds its own pinned Rust 1.100 toolchain inside the build part so it
 does not depend on the older `rustc` in `core24`. The session-bus `org.razer`
-name is exposed through the `openrazer` D-Bus plug.
+name is exposed through the `openrazer` D-Bus plug. Because strict snaps set
+`HOME` to the snap's private data directory, the app reads the host KDE scheme
+from `$SNAP_REAL_HOME/.config/kdeglobals`, which the `kdeglobals` personal-files
+plug exposes after connecting it.
 
 Snapcraft must run on Ubuntu 24.04 (or in a matching 24.04 container) because
 the manifest targets the `core24` base. The app uses `extensions: [gpu]`, which
@@ -132,6 +135,6 @@ rm debian
 The rules file builds with `cargo build --release --locked` and installs the
 binary plus desktop entry and icon. For a source-package build against an
 upstream tarball, note that the GitHub archive's top-level directory is named
-`openrazer-tray-<version>`; repack it as `openrazer-tray-<version>` or
+`OpenRazer-tray-<version>`; repack it as `openrazer-tray-<version>` or
 adjust the orig tarball accordingly. As with the RPM spec, archive builds need
 Cargo dependencies vendored for offline builds.

@@ -314,15 +314,26 @@ fn apply_type_scale(style: &mut egui::Style) {
 }
 
 fn kdeglobals_path() -> Option<PathBuf> {
-    if let Some(dir) = nonempty_env("XDG_CONFIG_HOME") {
-        let path = PathBuf::from(dir).join("kdeglobals");
-        if path.is_file() {
-            return Some(path);
-        }
+    // Strict snaps set HOME to the snap's private data directory and expose the
+    // real home only as SNAP_REAL_HOME; the personal-files plug grants access to
+    // the host ~/.config/kdeglobals, not the snap's private copy.
+    kdeglobals_candidates(nonempty_env)
+        .into_iter()
+        .find(|path| path.is_file())
+}
+
+fn kdeglobals_candidates(env: impl Fn(&str) -> Option<String>) -> Vec<PathBuf> {
+    let mut candidates = Vec::new();
+    if let Some(home) = env("SNAP_REAL_HOME") {
+        candidates.push(PathBuf::from(home).join(".config/kdeglobals"));
     }
-    nonempty_env("HOME")
-        .map(|home| PathBuf::from(home).join(".config/kdeglobals"))
-        .filter(|path| path.is_file())
+    if let Some(dir) = env("XDG_CONFIG_HOME") {
+        candidates.push(PathBuf::from(dir).join("kdeglobals"));
+    }
+    if let Some(home) = env("HOME") {
+        candidates.push(PathBuf::from(home).join(".config/kdeglobals"));
+    }
+    candidates
 }
 
 fn nonempty_env(name: &str) -> Option<String> {
@@ -601,6 +612,38 @@ ForegroundPositive=166,227,161
         assert_eq!(
             ini.color("Colors:View", "ForegroundLink"),
             Some(Color32::from_rgba_unmultiplied(4, 5, 6, 7))
+        );
+    }
+
+    #[test]
+    fn snap_uses_real_home_for_kdeglobals() {
+        let env = |name: &str| match name {
+            "SNAP_REAL_HOME" => Some("/real/home".to_owned()),
+            "HOME" => Some("/snap/data".to_owned()),
+            _ => None,
+        };
+        assert_eq!(
+            kdeglobals_candidates(env),
+            vec![
+                PathBuf::from("/real/home/.config/kdeglobals"),
+                PathBuf::from("/snap/data/.config/kdeglobals"),
+            ]
+        );
+    }
+
+    #[test]
+    fn xdg_config_home_precedes_home() {
+        let env = |name: &str| match name {
+            "XDG_CONFIG_HOME" => Some("/custom/config".to_owned()),
+            "HOME" => Some("/home/user".to_owned()),
+            _ => None,
+        };
+        assert_eq!(
+            kdeglobals_candidates(env),
+            vec![
+                PathBuf::from("/custom/config/kdeglobals"),
+                PathBuf::from("/home/user/.config/kdeglobals"),
+            ]
         );
     }
 

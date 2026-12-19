@@ -13,7 +13,7 @@ license="MIT"
 homepage="https://github.com/dstudios-735453/OpenRazer-tray"
 distfiles="${homepage}/archive/refs/tags/v${version}.tar.gz"
 checksum=SKIP
-wrksrc="openrazer-tray-${version}"
+wrksrc="OpenRazer-tray-${version}"
 
 post_install() {
 	vlicense LICENSE

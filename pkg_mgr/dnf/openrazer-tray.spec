@@ -1,4 +1,4 @@
-%global repo openrazer-tray
+%global repo OpenRazer-tray
 
 Name: OpenRazer-tray
 Version: 0.1.0
@@ -45,7 +45,5 @@ install -Dpm0644 assets/openrazer-tray.svg %{buildroot}%{\_datadir}/icons/hicolo
 %{\_datadir}/icons/hicolor/scalable/apps/openrazer-tray.svg
 
 %changelog
-
-- Wed Dec 16 2026 dStudios <david@dstudios.org> - 0.1.0-1
-
-* Initial package
+* Wed Dec 16 2026 dStudios <david@dstudios.org> - 0.1.0-1
+- Initial package

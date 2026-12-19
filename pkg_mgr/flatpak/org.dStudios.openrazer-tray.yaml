@@ -19,7 +19,7 @@ finish-args:
   - --talk-name=org.kde.StatusNotifierWatcher
   - --talk-name=org.freedesktop.StatusNotifierWatcher
 modules:
-  - name: OpenRazer-tray
+  - name: openrazer-tray
     buildsystem: simple
     build-options:
       append-path: /usr/lib/sdk/rust-stable/bin
@@ -34,5 +34,5 @@ modules:
     sources:
       - cargo-sources.json
       - type: git
-        url: https://github.com/dstudios-735453/OpenRazerTray.git
+        url: https://github.com/dstudios-735453/OpenRazer-tray.git
         tag: v0.1.0
