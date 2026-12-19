@@ -1,6 +1,6 @@
 app-id: org.dStudios.OpenRazerTray
 runtime: org.freedesktop.Platform
-runtime-version: "25.08"
+runtime-version: "26.08"
 sdk: org.freedesktop.Sdk
 command: openrazer-tray
 finish-args:
@@ -58,10 +58,11 @@ modules:
       - sed -i 's/^Icon=.*/Icon=org.dStudios.OpenRazerTray/' /app/share/applications/org.dStudios.OpenRazerTray.desktop
       - install -Dm644 assets/openrazer-tray.svg /app/share/icons/hicolor/scalable/apps/org.dStudios.OpenRazerTray.svg
       # AppStream component metadata; flatpak-builder composes it into
-      # share/app-info during the cleanup/export phase.
-      - install -Dm644 pkg_mgr/flatpak/org.dStudios.openrazer-tray.xml /app/share/app-info/org.dStudios.OpenRazerTray.xml
+      # share/app-info from share/metainfo during the cleanup/export phase.
+      - install -Dm644 pkg_mgr/flatpak/org.dStudios.openrazer-tray.xml /app/share/metainfo/org.dStudios.OpenRazerTray.xml
     sources:
       - cargo-sources.json
       - type: git
         url: https://github.com/dStudios-735453/OpenRazer-tray.git
         tag: v0.1.0
+        commit: ef90c28114e299365c776adc1fddf37b2f3254e9
