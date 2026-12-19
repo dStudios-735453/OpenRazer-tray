@@ -44,8 +44,9 @@ saving, brightness, lighting off, and quitting).
   shown in the window. The daemon's device list is refreshed on every poll, so
   hot-plugged devices and a headset moving between its wired and wireless nodes
   update the picker and automatic selection without restarting the app.
-- Follows the desktop color scheme instead of shipping a palette of its own,
-  with a larger type scale for 4K panels.
+- Follows the desktop color scheme (or a forced Light/Dark choice) instead of
+  shipping a fixed palette, with a larger type scale for 4K panels. The
+  **Settings** section offers a **Theme** choice: System, Light or Dark.
 - Settings checkbox to start automatically at login, hidden in the tray. It
   writes or removes the XDG autostart entry
   `$XDG_CONFIG_HOME/autostart/openrazer-tray.desktop` (normally under
@@ -55,16 +56,26 @@ saving, brightness, lighting off, and quitting).
 
 ## Appearance
 
-All colors come from the active KDE color scheme, read from
-`$XDG_CONFIG_HOME/kdeglobals` (normally `~/.config/kdeglobals`): window,
-view, button, selection, tooltip and the positive/neutral/negative/active
-foreground colors. The file is watched, so switching the Plasma scheme while
-the window or tray icon is visible updates both live.
+The **Theme** choice in Settings has three options:
 
-If the scheme defines no success/warning/error color, the app uses readable
-mid-tone defaults for those three states only. On desktops without a KDE
-scheme it falls back to egui's own dark or light visuals, selected from the
-system's dark/light preference; it never applies a fixed palette of its own.
+- **System** (default) follows the active KDE color scheme, read from
+  `$XDG_CONFIG_HOME/kdeglobals` (normally `~/.config/kdeglobals`): window,
+  view, button, selection, tooltip and the positive/neutral/negative/active
+  foreground colors. The file is watched, so switching the Plasma scheme while
+  the window or tray icon is visible updates both live. On desktops without a
+  KDE scheme it falls back to egui's own dark or light visuals, selected from
+  the system's dark/light preference.
+- **Light** always uses egui's built-in light palette.
+- **Dark** always uses egui's built-in dark palette.
+
+Light and Dark ignore desktop scheme changes until System is selected again.
+The choice is saved in
+`$XDG_CONFIG_HOME/openrazer-tray/settings.ini` (normally
+`~/.config/openrazer-tray/settings.ini`, or the app's private config directory
+under Flatpak/Snap) and restored on the next launch.
+
+If a KDE scheme defines no success/warning/error color, the app uses readable
+mid-tone defaults for those three states only.
 
 The type scale is 24 pt headings, 20 pt body/buttons and 16 pt small text, and
 the spacing, checkbox icons and slider widths scale with it.
@@ -182,9 +193,10 @@ re-discovery and stay selected.
 The Device picker and tray Device submenu list every device the daemon
 reports; choosing one pins it until the app exits.
 
-The release binary is `target/release/openrazer-tray`. There is no config file;
-use the command-line options above or the **Settings** checkbox to create a
-desktop autostart entry.
+The release binary is `target/release/openrazer-tray`. The only saved setting
+is the theme choice in `$XDG_CONFIG_HOME/openrazer-tray/settings.ini`; use the
+command-line options above for the rest, or the **Settings** checkbox to create
+a desktop autostart entry.
 
 ## Packaging
 
@@ -235,7 +247,7 @@ hides the row instead of reporting an error on every poll. The app never calls
 | `src/app.rs`          | `egui` control panel, generic sections gated on capabilities.                           |
 | `src/tray.rs`         | `ksni` StatusNotifierItem tray, capability-aware tooltip and menu.                      |
 | `src/icon.rs`         | Procedurally drawn circular battery gauge for the tray (no font or image assets).       |
-| `src/theme.rs`        | KDE color-scheme parser, live reload, egui visuals and type scale.                      |
+| `src/theme.rs`        | Theme preference, KDE color-scheme parser, live reload, egui visuals and type scale.    |
 | `src/notify.rs`       | Bridge that repaints the window and updates the tray handle.                            |
 | `scripts/check.sh`    | Canonical format, lint, test and release-build check suite.                              |
 | `.githooks/`          | Git hooks, including the pre-commit hook that runs `scripts/check.sh`.                   |
@@ -267,8 +279,9 @@ git config core.hooksPath .githooks
 
 The unit tests cover equalizer parsing/validation, capability parsing, D-Bus
 introspection and device picking, the tray tooltip/menu data, the icon
-renderer, the KDE scheme parser and type scale, duration formatting, idle-time
-bounds and CLI parsing. They do not need a device or a running daemon.
+renderer, the KDE scheme parser, theme-mode overrides and saved preference,
+type scale, duration formatting, idle-time bounds and CLI parsing. They do not
+need a device or a running daemon.
 
 ## License
 

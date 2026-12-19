@@ -1,14 +1,15 @@
-//! Follow the desktop's color scheme.
+//! Follow the desktop's color scheme, with an optional Light/Dark override.
 //!
-//! KDE stores the active scheme (for example "Breeze Dark" or any custom
-//! scheme) inline in `kdeglobals`, so reading that file is enough to match the
-//! rest of the desktop without linking against Qt or a theme framework. The
-//! file is re-read whenever Plasma rewrites it, so switching the scheme while
-//! the panel is open updates it live.
+//! In System mode KDE's active scheme (for example "Breeze Dark" or any custom
+//! scheme) is read inline from `kdeglobals`, so matching the rest of the
+//! desktop needs no Qt or theme framework. The file is re-read whenever Plasma
+//! rewrites it, so switching the scheme while the panel is open updates it
+//! live. When no KDE scheme can be read the panel falls back to egui's own
+//! dark or light visuals, selected from the desktop's preference.
 //!
-//! When no KDE scheme can be read the panel falls back to egui's own dark or
-//! light visuals (whichever the desktop reports), so it never imposes a
-//! hard-coded palette of its own.
+//! The Light and Dark choices ignore the desktop scheme and use egui's built-in
+//! light or dark palette. The selected choice is stored in the app's config
+//! directory, so it survives restarts.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -180,25 +181,77 @@ fn store(palette: &Palette) {
     }
 }
 
-/// Watches `kdeglobals` and re-applies the theme when Plasma rewrites it.
+/// User-selectable appearance preference.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ThemeMode {
+    /// Follow the desktop color scheme and system dark/light preference.
+    #[default]
+    System,
+    /// Always use the light palette.
+    Light,
+    /// Always use the dark palette.
+    Dark,
+}
+
+impl ThemeMode {
+    pub const ALL: [Self; 3] = [Self::System, Self::Light, Self::Dark];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::System => "System",
+            Self::Light => "Light",
+            Self::Dark => "Dark",
+        }
+    }
+
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::System => "system",
+            Self::Light => "light",
+            Self::Dark => "dark",
+        }
+    }
+
+    fn parse(value: &str) -> Option<Self> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "system" => Some(Self::System),
+            "light" => Some(Self::Light),
+            "dark" => Some(Self::Dark),
+            _ => None,
+        }
+    }
+}
+
+const SETTINGS_DIR: &str = "openrazer-tray";
+const SETTINGS_FILE: &str = "settings.ini";
+
+/// Watches `kdeglobals` (in System mode) and re-applies the theme when Plasma
+/// rewrites it.
 pub struct Theme {
     path: Option<PathBuf>,
     modified: Option<SystemTime>,
     last_check: Instant,
     palette: Palette,
-    /// True when no KDE scheme was found and the system dark/light flag drives
-    /// the visuals instead.
+    mode: ThemeMode,
+    /// True when no KDE scheme was found in System mode and the system
+    /// dark/light flag drives the visuals instead.
     follow_system: bool,
 }
 
 impl Theme {
-    /// Read the current scheme and apply it to `ctx`.
+    /// Read the persisted preference and current scheme, then apply them to
+    /// `ctx`.
     pub fn install(ctx: &egui::Context) -> Self {
+        let mode = settings_path()
+            .as_deref()
+            .and_then(load_theme_mode)
+            .unwrap_or_default();
         let mut theme = Self {
             path: kdeglobals_path(),
             modified: None,
             last_check: Instant::now(),
             palette: palette(),
+            mode,
             follow_system: false,
         };
         theme.reload(ctx);
@@ -208,12 +261,16 @@ impl Theme {
     /// Re-read the scheme if the file changed. Returns `true` when it did.
     ///
     /// Call this from the frame loop; the metadata check is cheap and only
-    /// runs every couple of seconds.
+    /// runs every couple of seconds. Explicit Light/Dark choices ignore desktop
+    /// changes until switched back to System.
     pub fn poll(&mut self, ctx: &egui::Context) -> bool {
         if self.last_check.elapsed() < Duration::from_secs(2) {
             return false;
         }
         self.last_check = Instant::now();
+        if self.mode != ThemeMode::System {
+            return false;
+        }
 
         let file_changed = self.path.as_deref().and_then(stamp) != self.modified;
         let system_changed = self.follow_system && follows_dark_mode(ctx) != self.palette.is_dark();
@@ -227,21 +284,16 @@ impl Theme {
     fn reload(&mut self, ctx: &egui::Context) {
         self.modified = self.path.as_deref().and_then(stamp);
 
-        let parsed = self
-            .path
-            .as_deref()
-            .and_then(|path| std::fs::read_to_string(path).ok())
-            .and_then(|text| palette_from_ini(&text));
-
-        self.follow_system = parsed.is_none();
-        let palette = parsed.unwrap_or_else(|| {
-            let dark = follows_dark_mode(ctx);
-            Palette::from_visuals(&if dark {
-                Visuals::dark()
-            } else {
-                Visuals::light()
-            })
-        });
+        let kde_text = if self.mode == ThemeMode::System {
+            self.path
+                .as_deref()
+                .and_then(|path| std::fs::read_to_string(path).ok())
+        } else {
+            None
+        };
+        let (palette, follow_system) =
+            palette_for(self.mode, kde_text.as_deref(), follows_dark_mode(ctx));
+        self.follow_system = follow_system;
 
         let dark = palette.is_dark();
         apply(ctx, &palette, dark);
@@ -252,6 +304,91 @@ impl Theme {
     pub fn palette(&self) -> &Palette {
         &self.palette
     }
+
+    pub fn mode(&self) -> ThemeMode {
+        self.mode
+    }
+
+    /// Apply a new choice immediately and persist it. The new appearance is
+    /// kept even when saving fails, so the returned error only describes the
+    /// preference file.
+    pub fn set_mode(&mut self, mode: ThemeMode, ctx: &egui::Context) -> Result<(), String> {
+        self.mode = mode;
+        self.reload(ctx);
+        let path = settings_path().ok_or_else(|| {
+            "cannot determine the config directory: XDG_CONFIG_HOME/HOME is not absolute"
+                .to_string()
+        })?;
+        save_theme_mode(&path, mode)
+    }
+}
+
+fn palette_for(mode: ThemeMode, kde_text: Option<&str>, system_dark: bool) -> (Palette, bool) {
+    match mode {
+        ThemeMode::System => match kde_text.and_then(palette_from_ini) {
+            Some(palette) => (palette, false),
+            None => (built_in_palette(system_dark), true),
+        },
+        ThemeMode::Light => (built_in_palette(false), false),
+        ThemeMode::Dark => (built_in_palette(true), false),
+    }
+}
+
+fn built_in_palette(dark: bool) -> Palette {
+    Palette::from_visuals(&if dark {
+        Visuals::dark()
+    } else {
+        Visuals::light()
+    })
+}
+
+fn settings_path() -> Option<PathBuf> {
+    let xdg = std::env::var_os("XDG_CONFIG_HOME")
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from);
+    let home = std::env::var_os("HOME")
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from);
+    resolve_config_home(xdg.as_deref(), home.as_deref())
+        .map(|dir| dir.join(SETTINGS_DIR).join(SETTINGS_FILE))
+}
+
+fn resolve_config_home(xdg_config_home: Option<&Path>, home: Option<&Path>) -> Option<PathBuf> {
+    if let Some(path) = xdg_config_home.filter(|path| path.is_absolute()) {
+        return Some(path.to_path_buf());
+    }
+    home.filter(|path| path.is_absolute())
+        .map(|path| path.join(".config"))
+}
+
+fn parse_theme_setting(text: &str) -> Option<ThemeMode> {
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') || line.starts_with(';') {
+            continue;
+        }
+        if let Some((key, value)) = line.split_once('=') {
+            if key.trim() == "theme" {
+                return ThemeMode::parse(value);
+            }
+        }
+    }
+    None
+}
+
+fn load_theme_mode(path: &Path) -> Option<ThemeMode> {
+    std::fs::read_to_string(path)
+        .ok()
+        .and_then(|text| parse_theme_setting(&text))
+}
+
+fn save_theme_mode(path: &Path, mode: ThemeMode) -> Result<(), String> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)
+            .map_err(|err| format!("could not create {}: {err}", parent.display()))?;
+    }
+    let content = format!("theme={}\n", mode.as_str());
+    std::fs::write(path, content).map_err(|err| format!("could not save {}: {err}", path.display()))
 }
 
 fn follows_dark_mode(ctx: &egui::Context) -> bool {
@@ -522,6 +659,100 @@ ForegroundNegative=243,139,168
 ForegroundNeutral=249,226,175
 ForegroundPositive=166,227,161
 ";
+
+    const LIGHT_SCHEME: &str = "\
+[Colors:Window]
+BackgroundNormal=239,240,241
+ForegroundNormal=35,38,39
+
+[Colors:Selection]
+BackgroundNormal=61,174,233
+";
+
+    #[test]
+    fn system_mode_follows_the_kde_scheme_or_the_system_preference() {
+        let (kde, follow) = palette_for(ThemeMode::System, Some(KDE_SCHEME), false);
+        assert_eq!(kde.window, rgb(30, 30, 46));
+        assert!(kde.is_dark());
+        assert!(!follow);
+
+        let (fallback, follow) = palette_for(ThemeMode::System, None, true);
+        assert!(fallback.is_dark());
+        assert!(follow);
+
+        let (fallback, follow) = palette_for(ThemeMode::System, Some("not a scheme"), false);
+        assert!(!fallback.is_dark());
+        assert!(follow);
+    }
+
+    #[test]
+    fn explicit_theme_modes_override_the_desktop_scheme() {
+        let (dark, follow) = palette_for(ThemeMode::Dark, Some(LIGHT_SCHEME), false);
+        assert!(dark.is_dark());
+        assert!(!follow);
+
+        let (light, follow) = palette_for(ThemeMode::Light, Some(KDE_SCHEME), true);
+        assert!(!light.is_dark());
+        assert!(!follow);
+    }
+
+    #[test]
+    fn parses_theme_setting_entries() {
+        assert_eq!(parse_theme_setting("theme=dark\n"), Some(ThemeMode::Dark));
+        assert_eq!(
+            parse_theme_setting("# comment\n theme = Light \n"),
+            Some(ThemeMode::Light)
+        );
+        assert_eq!(
+            parse_theme_setting("theme=system\n"),
+            Some(ThemeMode::System)
+        );
+        assert_eq!(parse_theme_setting("theme=neon\n"), None);
+        assert_eq!(parse_theme_setting("other=dark\n"), None);
+    }
+
+    #[test]
+    fn saves_and_loads_the_theme_preference() {
+        let unique = SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir = std::env::temp_dir().join(format!(
+            "openrazer-tray-theme-{}-{unique}",
+            std::process::id()
+        ));
+        let path = dir.join(SETTINGS_DIR).join(SETTINGS_FILE);
+
+        assert_eq!(load_theme_mode(&path), None);
+        save_theme_mode(&path, ThemeMode::Dark).unwrap();
+        assert_eq!(load_theme_mode(&path), Some(ThemeMode::Dark));
+        save_theme_mode(&path, ThemeMode::System).unwrap();
+        assert_eq!(load_theme_mode(&path), Some(ThemeMode::System));
+
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn resolves_config_home_from_xdg_or_home() {
+        assert_eq!(
+            resolve_config_home(
+                Some(Path::new("/custom/config")),
+                Some(Path::new("/home/user"))
+            ),
+            Some(PathBuf::from("/custom/config"))
+        );
+        assert_eq!(
+            resolve_config_home(Some(Path::new("relative")), Some(Path::new("/home/user"))),
+            Some(PathBuf::from("/home/user/.config"))
+        );
+        assert_eq!(
+            resolve_config_home(
+                Some(Path::new("relative")),
+                Some(Path::new("also-relative"))
+            ),
+            None
+        );
+    }
 
     #[test]
     fn reads_an_arbitrary_kde_scheme() {

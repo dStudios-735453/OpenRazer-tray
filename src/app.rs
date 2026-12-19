@@ -18,7 +18,7 @@ use crate::model::{
     EQ_FREQUENCIES, EQ_MAX, EQ_MIN, EQ_PRESETS, POLL_RATES, SIDETONE_MAX,
 };
 use crate::notify::Notifier;
-use crate::theme::Theme;
+use crate::theme::{Theme, ThemeMode};
 
 /// The driver rejects `0xFFFF` because it is the unlinked-headset marker.
 const IDLE_MAX_SECONDS: u64 = u16::MAX as u64 - 1;
@@ -36,6 +36,7 @@ pub struct ControlApp {
     notifier: Notifier,
     autostart_enabled: bool,
     autostart_error: Option<String>,
+    theme_error: Option<String>,
     /// Device path shown by the picker, updated as soon as the user picks one.
     selected_device: Option<String>,
 
@@ -77,6 +78,7 @@ impl ControlApp {
             notifier,
             autostart_enabled: autostart::is_enabled(),
             autostart_error: None,
+            theme_error: None,
             selected_device: None,
             idle_minutes: DEFAULT_IDLE_MINUTES,
             idle_input: DEFAULT_IDLE_MINUTES.to_string(),
@@ -638,6 +640,38 @@ impl ControlApp {
         egui::CollapsingHeader::new("Settings")
             .default_open(true)
             .show(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label("Theme");
+                    for mode in ThemeMode::ALL {
+                        let selected = self.theme.mode() == mode;
+                        if ui.selectable_label(selected, mode.label()).clicked() && !selected {
+                            match self.theme.set_mode(mode, ui.ctx()) {
+                                Ok(()) => self.theme_error = None,
+                                Err(err) => self.theme_error = Some(err),
+                            }
+                            self.notifier.notify();
+                        }
+                    }
+                });
+                ui.label(
+                    RichText::new(
+                        "System follows the desktop color scheme; Light and Dark override it.",
+                    )
+                    .small()
+                    .weak(),
+                );
+                if let Some(err) = &self.theme_error {
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(err)
+                                .small()
+                                .color(self.theme.palette().negative),
+                        )
+                        .wrap(),
+                    );
+                }
+
+                ui.add_space(4.0);
                 let mut desired = self.autostart_enabled;
                 let changed = ui
                     .checkbox(
