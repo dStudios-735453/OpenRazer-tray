@@ -33,6 +33,10 @@ apps:
       - openrazer
       - kdeglobals
       - autostart
+    environment:
+      # xkbcommon's compiled-in keymap path is not provided by core24; point it
+      # at the xkb-data staged inside the snap.
+      XKB_CONFIG_ROOT: $SNAP/usr/share/X11/xkb
 
 plugs:
   openrazer:
@@ -97,6 +101,7 @@ parts:
       - libdbus-1-3
       - libxkbcommon0
       - libxkbcommon-x11-0
+      - xkb-data
       - libwayland-client0
       - libwayland-cursor0
       - libwayland-egl1

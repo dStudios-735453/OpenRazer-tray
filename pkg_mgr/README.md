@@ -84,12 +84,16 @@ intentionally does not contain `libX11`, `libwayland-client`, `libxcb`,
 about those libraries being missing from the snap are expected with the GPU
 extension; the `gpu-2404` content interface must remain connected.
 
+`libxkbcommon` looks for keymaps under `/usr/share/X11/xkb`, which `core24`
+does not provide, so the snap stages Ubuntu's `xkb-data` and sets
+`XKB_CONFIG_ROOT` to `$SNAP/usr/share/X11/xkb`.
+
 If the manifest changes, remove `parts/`, `stage/` and `prime/` before
-rebuilding so Snapcraft does not reuse stale incremental state. The packed snap
-was validated with `snap pack --check-skeleton` and by running the extracted
-snap under `core24` with `mesa-2404` mounted as the `gpu-2404` content provider;
-`openrazer-tray --version` and `--help` ran through `gpu-2404-wrapper`
-successfully.
+rebuilding so Snapcraft does not reuse stale incremental state. The local snap
+was checked with `snap pack --check-skeleton` on its unpacked contents and
+validated by installing it with `snap install --dangerous` on `core24` with
+`mesa-2404` connected; `openrazer-tray --version`, `--help` and normal launch
+through `gpu-2404-wrapper` start successfully.
 
 ## Flatpak — `pkg_mgr/flatpak/org.dStudios.openrazer-tray.yaml`
 
