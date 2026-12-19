@@ -65,4 +65,4 @@ modules:
       - type: git
         url: https://github.com/dStudios-735453/OpenRazer-tray.git
         tag: v0.1.0
-        commit: ef90c28114e299365c776adc1fddf37b2f3254e9
+        commit: 19e41cf764c4297a5aa4d3b9077629d316fd727a
