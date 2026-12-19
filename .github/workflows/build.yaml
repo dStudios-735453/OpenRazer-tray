@@ -26,8 +26,9 @@ jobs:
       - name: Resolve version and ref
         id: meta
         shell: bash
+        env:
+          INPUT_VER: ${{ inputs.version }}
         run: |
-          INPUT_VER="${{ inputs.version }}"
           if [[ -z "$INPUT_VER" ]]; then
             echo "version=0.0.0+main" >> "$GITHUB_OUTPUT"
             echo "ref=main" >> "$GITHUB_OUTPUT"
@@ -75,11 +76,6 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-
-      - name: Cache Cargo
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: ". -> target"
 
       - name: Build release binary
         run: cargo build --release --locked --target ${{ matrix.target }}
