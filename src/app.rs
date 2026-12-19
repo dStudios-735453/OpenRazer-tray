@@ -101,6 +101,9 @@ impl ControlApp {
     /// edit.
     fn sync_from_snapshot(&mut self, snapshot: &DeviceSnapshot) {
         if let Some(path) = &snapshot.device_path {
+            if self.selected_device.as_deref() != Some(path.as_str()) {
+                self.reset_for_device();
+            }
             self.selected_device = Some(path.clone());
         }
         if let Some(seconds) = snapshot.idle_time {

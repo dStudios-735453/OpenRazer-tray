@@ -41,7 +41,9 @@ saving, brightness, lighting off, and quitting).
   **Quit** exits the process.
 - Graceful handling of a device that is switched off, asleep or out of range:
   the last known values stay visible with a warning and connection errors are
-  shown in the window.
+  shown in the window. The daemon's device list is refreshed on every poll, so
+  hot-plugged devices and a headset moving between its wired and wireless nodes
+  update the picker and automatic selection without restarting the app.
 - Follows the desktop color scheme instead of shipping a palette of its own,
   with a larger type scale for 4K panels.
 - Settings checkbox to start automatically at login, hidden in the tray. It

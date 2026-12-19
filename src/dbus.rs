@@ -73,6 +73,41 @@ impl RazerClient {
         &self.devices
     }
 
+    /// Re-read the daemon's device list on the existing connection.
+    ///
+    /// OpenRazer can add or remove object paths at runtime (a headset moving
+    /// between its wired and wireless nodes, for example), so the list from
+    /// the initial connect must not be treated as permanent.
+    pub fn refresh_devices(&mut self) -> Vec<DeviceEntry> {
+        self.devices = list_devices(&self.conn);
+        self.devices.clone()
+    }
+
+    /// Re-run auto discovery against the current device list.
+    ///
+    /// Keeps an explicitly chosen path untouched; only called when the worker
+    /// is in auto-selection mode. Returns whether the active device changed.
+    pub fn follow_auto_device(&mut self) -> bool {
+        let Some(path) = pick_device(&self.devices, |path| read_battery(&self.conn, path)) else {
+            return false;
+        };
+        if path == self.path {
+            return false;
+        }
+        let Some(entry) = self
+            .devices
+            .iter()
+            .find(|entry| entry.path == path)
+            .cloned()
+        else {
+            return false;
+        };
+        self.path = entry.path.clone();
+        self.capabilities.set(entry.capabilities);
+        self.entry = entry;
+        true
+    }
+
     pub fn capabilities(&self) -> Capabilities {
         self.capabilities.get()
     }
