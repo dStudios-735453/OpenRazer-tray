@@ -15,17 +15,24 @@ optdepends=(
 )
 _reponame=OpenRazer-tray
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP') # Run updpkgsums once the release tarball exists.
+sha256sums=('SKIP')
+
+prepare() {
+  cd "$srcdir/$_reponame-$pkgver"
+  export CARGO_HOME="$srcdir/cargo"
+  cargo fetch --locked --target "$CARCH-unknown-linux-gnu"
+}
 
 build() {
   cd "$srcdir/$_reponame-$pkgver"
+  export CARGO_HOME="$srcdir/cargo"
   export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=$srcdir=/usr/src"
-  cargo build --release --locked
+  cargo build --release --frozen --target "$CARCH-unknown-linux-gnu"
 }
 
 package() {
   cd "$srcdir/$_reponame-$pkgver"
-  install -Dm755 target/release/openrazer-tray "$pkgdir/usr/bin/openrazer-tray"
+  install -Dm755 "target/$CARCH-unknown-linux-gnu/release/openrazer-tray" "$pkgdir/usr/bin/openrazer-tray"
   install -Dm644 assets/openrazer-tray.desktop "$pkgdir/usr/share/applications/openrazer-tray.desktop"
   install -Dm644 assets/openrazer-tray.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/openrazer-tray.svg"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"

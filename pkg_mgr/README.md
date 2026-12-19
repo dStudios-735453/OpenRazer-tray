@@ -30,7 +30,10 @@ makepkg -si
 ```
 
 The checksum is `SKIP` in the repository because it can only be filled in once
-the release tarball exists; run `updpkgsums` before building.
+the release tarball exists; run `updpkgsums` before building. Crates are
+prefetched into `$srcdir/cargo` in `prepare()` and `build()` runs
+`cargo build --release --frozen --target "$CARCH-unknown-linux-gnu"`, so the
+build step itself needs no network access.
 
 ## Void Linux — `pkg_mgr/void/template`
 
