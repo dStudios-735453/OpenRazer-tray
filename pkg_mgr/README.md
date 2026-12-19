@@ -2,7 +2,7 @@
 
 Packaging manifests for `openrazer-tray` live here, one directory per package
 manager. All of them package version `0.1.0` from the
-`https://github.com/dstudios-735453/OpenRazer-tray` repository at the
+`https://github.com/dStudios-735453/OpenRazer-tray` repository at the
 `v0.1.0` tag. When releasing a new version, bump the version and source tag in
 each manifest and update the checksums where the format uses them.
 

@@ -130,7 +130,7 @@ jobs:
           Release:        1%{?dist}
           Summary:        Tray control panel for devices managed by the OpenRazer daemon
           License:        MIT
-          URL:            https://github.com/dstudios-735453/OpenRazer-tray
+          URL:            https://github.com/dStudios-735453/OpenRazer-tray
           Requires:       dbus-libs, libxkbcommon, wayland-libs-client, libX11, libXcursor, libXrandr, libXi, mesa-libGL
           Recommends:     openrazer-daemon
 

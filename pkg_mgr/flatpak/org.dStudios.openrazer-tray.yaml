@@ -60,5 +60,5 @@ modules:
     sources:
       - cargo-sources.json
       - type: git
-        url: https://github.com/dstudios-735453/OpenRazer-tray.git
+        url: https://github.com/dStudios-735453/OpenRazer-tray.git
         tag: v0.1.0

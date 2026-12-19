@@ -5,7 +5,7 @@ Version: 0.1.0
 Release: 1%{?dist}
 Summary: Tray control panel for devices managed by the OpenRazer daemon
 License: MIT
-URL: https://github.com/dstudios-735453/OpenRazer-tray
+URL: https://github.com/dStudios-735453/OpenRazer-tray
 Source0: %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 
 BuildRequires: cargo

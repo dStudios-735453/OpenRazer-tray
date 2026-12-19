@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: openrazer-tray
-Source: https://github.com/dstudios-735453/OpenRazer-tray
+Source: https://github.com/dStudios-735453/OpenRazer-tray
 
 Files: \*
 Copyright: 2026 dStudios <david@dstudios.org>

@@ -15,7 +15,7 @@ Build-Depends: debhelper-compat (= 13),
                libxi-dev,
                libgl1-mesa-dev
 Standards-Version: 4.7.0
-Homepage: https://github.com/dstudios-735453/OpenRazer-tray
+Homepage: https://github.com/dStudios-735453/OpenRazer-tray
 Rules-Requires-Root: no
 
 Package: openrazer-tray
