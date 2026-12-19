@@ -15,7 +15,7 @@ optdepends=(
 )
 _reponame=OpenRazer-tray
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('3e10af56cff34957d6f7aa6e321830ebf046de68d2ac8c58cb652f1a11cd14f3')
+sha256sums=('8270cb7787da0e675c7552f96cb2892d25ef3b612939efcbc794c874e50a2021')
 
 prepare() {
   cd "$srcdir/$_reponame-$pkgver"
